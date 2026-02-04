@@ -1,11 +1,11 @@
 "use client";
 
 import Link from "next/link";
-import { useState, useEffect } from "react";
+import { useState, useEffect, Suspense } from "react";
 import { useSearchParams } from "next/navigation";
 import { getSupabaseClient } from "@/app/lib/supabase";
 
-export default function ConsultationPage() {
+function ConsultationForm() {
   const searchParams = useSearchParams();
   const isPoc = searchParams.get("type") === "poc";
 
@@ -218,5 +218,23 @@ export default function ConsultationPage() {
         )}
       </div>
     </main>
+  );
+}
+
+export default function ConsultationPage() {
+  return (
+    <Suspense
+      fallback={
+        <main className="min-h-screen bg-black text-white">
+          <div className="max-w-2xl mx-auto py-16 px-4 md:px-6">
+            <div className="text-center py-20">
+              <p className="text-gray-400">로딩 중...</p>
+            </div>
+          </div>
+        </main>
+      }
+    >
+      <ConsultationForm />
+    </Suspense>
   );
 }
