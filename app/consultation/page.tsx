@@ -3,7 +3,7 @@
 import Link from "next/link";
 import { useState, useEffect } from "react";
 import { useSearchParams } from "next/navigation";
-import { supabase } from "@/app/lib/supabase";
+import { getSupabaseClient } from "@/app/lib/supabase";
 
 export default function ConsultationPage() {
   const searchParams = useSearchParams();
@@ -32,24 +32,30 @@ export default function ConsultationPage() {
     setError(null);
     setLoading(true);
 
-    const { error: insertError } = await supabase.from("consultations").insert({
+    try {
+      const supabase = getSupabaseClient();
+      const { error: insertError } = await supabase.from("consultations").insert({
       name: formData.name.trim(),
       company: formData.company.trim() || null,
       email: formData.email.trim(),
       phone: formData.phone.trim() || null,
       service: formData.service || null,
-      message: formData.message.trim() || null,
-      inquiry_type: isPoc ? "poc" : "consultation",
-    });
+        message: formData.message.trim() || null,
+        inquiry_type: isPoc ? "poc" : "consultation",
+      });
 
-    setLoading(false);
+      setLoading(false);
 
-    if (insertError) {
-      setError(insertError.message || "저장에 실패했습니다. 다시 시도해 주세요.");
-      return;
+      if (insertError) {
+        setError(insertError.message || "저장에 실패했습니다. 다시 시도해 주세요.");
+        return;
+      }
+
+      setSubmitted(true);
+    } catch (err) {
+      setLoading(false);
+      setError(err instanceof Error ? err.message : "저장에 실패했습니다. 다시 시도해 주세요.");
     }
-
-    setSubmitted(true);
   };
 
   const handleChange = (
